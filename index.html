@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>加密·解密 一体工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f5f7fa 0%, #e9edf2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+        .card {
+            max-width: 460px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px 48px 40px 40px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25), 0 8px 24px -6px rgba(0, 0, 0, 0.1);
+            padding: 28px 24px 32px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(100, 116, 139, 0.2);
+        }
+        h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #64748b;
+            margin-left: auto;
+            background: #eef2f6;
+            padding: 4px 14px;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+        }
+        .field-group {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 18px 20px 20px;
+            margin-bottom: 24px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.02), 0 4px 12px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #334155;
+            letter-spacing: 0.3px;
+        }
+        .label-row span:last-child {
+            font-weight: 400;
+            color: #64748b;
+            font-size: 0.75rem;
+            background: #e9edf2;
+            padding: 2px 14px;
+            border-radius: 30px;
+        }
+        .display-box {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 14px 18px;
+            font-family: 'SF Mono', 'Menlo', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 1.1rem;
+            word-break: break-all;
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #dce1e9;
+            transition: background 0.15s, border-color 0.15s;
+            color: #0f172a;
+            line-height: 1.5;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            position: relative;
+        }
+        .display-box .placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+        .display-box.encrypted-state {
+            background: #eef2f6;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+        .display-box.decrypted-state {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #0b3b2c;
+        }
+        .display-box.error-state {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #7f2d3b;
+        }
+        .action-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+        .btn {
+            flex: 1 1 auto;
+            min-width: 100px;
+            background: #ffffff;
+            border: none;
+            padding: 16px 10px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #1e293b;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            backdrop-filter: blur(4px);
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn:active {
+            transform: scale(0.96);
+            background: #f1f5f9;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background: #1e293b;
+            color: white;
+            border: 1px solid #1e293b;
+            box-shadow: 0 8px 18px -6px rgba(30, 41, 59, 0.25);
+            flex: 2;
+        }
+        .btn-primary:active {
+            background: #0f172a;
+            border-color: #0f172a;
+        }
+        .btn-success {
+            background: #0b3b2c;
+            color: white;
+            border: 1px solid #0b3b2c;
+            box-shadow: 0 8px 18px -6px rgba(11, 59, 44, 0.25);
+        }
+        .btn-success:active {
+            background: #06261c;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #94a3b8;
+            color: #1e293b;
+            flex: 0.8;
+        }
+        .btn-outline:active {
+            background: #e9edf2;
+        }
+        .copy-hint {
+            font-size: 0.8rem;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+        }
+        .copy-hint i {
+            font-style: normal;
+            background: #d1d9e6;
+            padding: 0 8px;
+            border-radius: 30px;
+            color: #1e293b;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .toast-message {
+            margin-top: 18px;
+            padding: 12px 16px;
+            border-radius: 60px;
+            background: #1e293b;
+            color: white;
+            font-size: 0.95rem;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.2s ease;
+            transform: translateY(8px);
+            pointer-events: none;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 20px -8px rgba(0,0,0,0.2);
+        }
+        .toast-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast-message.success {
+            background: #0b3b2c;
+        }
+        .toast-message.error {
+            background: #7f2d3b;
+        }
+        .footnote {
+            margin-top: 16px;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        @media (max-width: 480px) {
+            .card { padding: 20px 16px 24px; border-radius: 36px; }
+            .btn { min-width: 70px; padding: 14px 8px; font-size: 0.95rem; }
+            .display-box { font-size: 0.95rem; padding: 12px 14px; min-height: 64px; }
+            h1 { font-size: 1.5rem; }
+        }
+        @keyframes pulse-fade {
+            0% { background: rgba(11, 59, 44, 0.1); }
+            100% { background: transparent; }
+        }
+        .ripple {
+            animation: pulse-fade 0.25s ease;
+        }
+        /* 点击复制时的反馈 */
+        .copy-feedback {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            font-size: 0.6rem;
+            background: #1e293b;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 30px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        .display-box .copy-feedback.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="card" role="main">
+        <h1>
+            🔐 加密·解密
+            <small>一体</small>
+        </h1>
+
+        <!-- 共用的显示框 -->
+        <div class="field-group">
+            <div class="label-row">
+                <span id="statusLabel">🔒 加密结果</span>
+                <span id="stateBadge">固定密文</span>
+            </div>
+            <div class="display-box encrypted-state" id="displayBox" aria-label="加密或解密结果">
+                <span class="placeholder" id="displayPlaceholder">加载中...</span>
+                <span class="copy-feedback" id="copyFeedback">📋 已复制</span>
+            </div>
+        </div>
+
+        <!-- 操作按钮组 (解密/复制合并) -->
+        <div class="action-grid">
+            <button class="btn btn-primary" id="actionBtn">🔓 解密并复制</button>
+            <button class="btn btn-outline" id="resetBtn">⟳ 重置</button>
+        </div>
+
+        <!-- 提示条 -->
+        <div id="toast" class="toast-message">✔️ 操作成功</div>
+        <div class="copy-hint">
+            <span>📱 点击主按钮 → 解密 + 自动复制</span>
+            <i>一键搞定</i>
+        </div>
+        <div class="footnote">“我是123” 加密后固定 · 一键解密并复制</div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- 核心 -----
+            const PLAIN_TEXT = "我是123";
+
+            // 加密函数 (可逆混淆)
+            function encryptSimple(text) {
+                const base64 = btoa(unescape(encodeURIComponent(text)));
+                const shuffled = base64.split('').map(ch => {
+                    const code = ch.charCodeAt(0);
+                    if (ch >= 'A' && ch <= 'Z') {
+                        return String.fromCharCode(((code - 65 + 7) % 26) + 65);
+                    } else if (ch >= 'a' && ch <= 'z') {
+                        return String.fromCharCode(((code - 97 + 7) % 26) + 97);
+                    } else if (ch >= '0' && ch <= '9') {
+                        return String.fromCharCode(((code - 48 + 3) % 10) + 48);
+                    }
+                    return ch;
+                }).join('');
+                return shuffled;
+            }
+
+            function decryptSimple(encrypted) {
+                try {
+                    const unshuffled = encrypted.split('').map(ch => {
+                        const code = ch.charCodeAt(0);
+                        if (ch >= 'A' && ch <= 'Z') {
+                            return String.fromCharCode(((code - 65 - 7 + 26) % 26) + 65);
+                        } else if (ch >= 'a' && ch <= 'z') {
+                            return String.fromCharCode(((code - 97 - 7 + 26) % 26) + 97);
+                        } else if (ch >= '0' && ch <= '9') {
+                            return String.fromCharCode(((code - 48 - 3 + 10) % 10) + 48);
+                        }
+                        return ch;
+                    }).join('');
+                    const decoded = decodeURIComponent(escape(atob(unshuffled)));
+                    return decoded;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // 固定密文
+            const ENCRYPTED_FIXED = encryptSimple(PLAIN_TEXT);
+
+            // DOM 元素
+            const displayBox = document.getElementById('displayBox');
+            const displayPlaceholder = document.getElementById('displayPlaceholder');
+            const statusLabel = document.getElementById('statusLabel');
+            const stateBadge = document.getElementById('stateBadge');
+            const actionBtn = document.getElementById('actionBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const toast = document.getElementById('toast');
+            const copyFeedback = document.getElementById('copyFeedback');
+
+            // 状态
+            let currentDecryptedText = '';
+            let isDecrypted = false;          // true 表示当前显示明文
+            let isEncrypted = true;           // 初始显示密文
+
+            // Toast 控制
+            let toastTimer = null;
+            function showToast(msg, type = 'success') {
+                if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+                toast.textContent = msg;
+                toast.className = 'toast-message show ' + (type === 'success' ? 'success' : 'error');
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                    toastTimer = null;
+                }, 2200);
+            }
+
+            // 更新显示框内容与样式
+            function updateDisplay(content, mode) {
+                // mode: 'encrypted', 'decrypted', 'error', 'placeholder'
+                displayBox.className = 'display-box';
+                if (mode === 'encrypted') {
+                    displayBox.classList.add('encrypted-state');
+                    statusLabel.textContent = '🔒 加密结果';
+                    stateBadge.textContent = '固定密文';
+                    isEncrypted = true;
+                    isDecrypted = false;
+                } else if (mode === 'decrypted') {
+                    displayBox.classList.add('decrypted-state');
+                    statusLabel.textContent = '🔓 解密结果';
+                    stateBadge.textContent = '明文 (已复制)';
+                    isEncrypted = false;
+                    isDecrypted = true;
+                } else if (mode === 'error') {
+                    displayBox.classList.add('error-state');
+                    statusLabel.textContent = '⚠️ 错误';
+                    stateBadge.textContent = '解密失败';
+                    isEncrypted = false;
+                    isDecrypted = false;
+                } else { // placeholder
+                    displayBox.className = 'display-box encrypted-state';
+                    statusLabel.textContent = '🔒 加密结果';
+                    stateBadge.textContent = '固定密文';
+                    isEncrypted = true;
+                    isDecrypted = false;
+                }
+                // 内容
+                if (content === undefined || content === null) {
+                    displayPlaceholder.textContent = '—';
+                } else {
+                    displayPlaceholder.textContent = content;
+                }
+                // 隐藏复制反馈
+                copyFeedback.classList.remove('show');
+            }
+
+            // 重置为加密状态
+            function resetToEncrypted() {
+                updateDisplay(ENCRYPTED_FIXED, 'encrypted');
+                currentDecryptedText = '';
+                // 修改按钮文字
+                actionBtn.textContent = '🔓 解密并复制';
+                actionBtn.className = 'btn btn-primary';
+                showToast('已重置', 'success');
+            }
+
+            // 执行解密 + 复制 (合并)
+            function decryptAndCopy() {
+                // 如果当前已经是解密状态，直接复制
+                if (isDecrypted && currentDecryptedText) {
+                    copyText(currentDecryptedText);
+                    return;
+                }
+
+                // 否则解密
+                const result = decryptSimple(ENCRYPTED_FIXED);
+                if (result === null) {
+                    updateDisplay('解密异常，请重置', 'error');
+                    showToast('解密失败', 'error');
+                    return;
+                }
+
+                // 解密成功，更新显示
+                updateDisplay(result, 'decrypted');
+                currentDecryptedText = result;
+                actionBtn.textContent = '📋 复制明文';
+                actionBtn.className = 'btn btn-success';
+
+                // 自动复制
+                copyText(result);
+            }
+
+            // 复制核心 (支持手机)
+            function copyText(text) {
+                if (!text || text.length === 0) {
+                    showToast('没有内容可复制', 'error');
+                    return;
+                }
+
+                // 使用 Clipboard API
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast('✅ 已复制: ' + text, 'success');
+                        showCopyFeedback();
+                    }).catch(err => {
+                        console.warn('Clipboard API 失败，降级', err);
+                        fallbackCopy(text);
+                    });
+                } else {
+                    fallbackCopy(text);
+                }
+            }
+
+            // 降级复制方案
+            function fallbackCopy(text) {
+                const tempInput = document.createElement('input');
+                tempInput.value = text;
+                tempInput.setAttribute('readonly', '');
+                tempInput.style.position = 'fixed';
+                tempInput.style.left = '-9999px';
+                tempInput.style.top = '-9999px';
+                tempInput.style.opacity = '0';
+                tempInput.style.pointerEvents = 'none';
+                document.body.appendChild(tempInput);
+
+                let successful = false;
+                try {
+                    tempInput.select();
+                    tempInput.setSelectionRange(0, text.length);
+                    successful = document.execCommand('copy');
+                } catch (e) {
+                    console.warn('execCommand 复制失败', e);
+                    successful = false;
+                }
+                document.body.removeChild(tempInput);
+
+                if (successful) {
+                    showToast('✅ 已复制: ' + text, 'success');
+                    showCopyFeedback();
+                } else {
+                    showToast('⚠️ 请手动复制: ' + text, 'error');
+                    // 高亮提示手动复制
+                    displayBox.style.borderColor = '#f59e0b';
+                    setTimeout(() => {
+                        if (isDecrypted) displayBox.style.borderColor = '#86efac';
+                        else displayBox.style.borderColor = '#cbd5e1';
+                    }, 2000);
+                }
+            }
+
+            // 显示复制反馈小标签
+            function showCopyFeedback() {
+                copyFeedback.classList.add('show');
+                setTimeout(() => {
+                    copyFeedback.classList.remove('show');
+                }, 1800);
+            }
+
+            // ----- 事件绑定 -----
+            actionBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                decryptAndCopy();
+            });
+
+            resetBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                resetToEncrypted();
+                // 重置按钮样式
+                actionBtn.textContent = '🔓 解密并复制';
+                actionBtn.className = 'btn btn-primary';
+            });
+
+            // 点击显示框也可以触发解密 (方便)
+            displayBox.addEventListener('click', function() {
+                if (!isDecrypted) {
+                    decryptAndCopy();
+                } else {
+                    // 如果已解密，点击复制
+                    copyText(currentDecryptedText);
+                }
+            });
+
+            // 初始化
+            resetToEncrypted();
+
+            // 增加一个额外特性: 如果用户复制后，再次点击主按钮会再次复制明文
+            console.log('🔐 一体化工具已启动，密文:', ENCRYPTED_FIXED);
+        })();
+    </script>
+</body>
+</html>
